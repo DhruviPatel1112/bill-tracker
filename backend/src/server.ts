@@ -4,16 +4,15 @@ import { connectDB } from './config/db';
 
 const PORT = Number(process.env.PORT) || 5000;
 
-// Connect to DB on module load (works for both local server and Vercel serverless)
-connectDB().catch((err: Error) => {
-  console.error('Failed to connect to database:', err.message);
-  if (!process.env.VERCEL) process.exit(1);
-});
-
-// Only start a real HTTP server when running locally (Vercel handles this itself)
+// Local dev: connect then start HTTP server
+// Vercel serverless: connection is handled per-request in app.ts middleware
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
+    .catch((err: Error) => {
+      console.error('Failed to connect to database:', err.message);
+      process.exit(1);
+    });
 }
 
-// Export for Vercel serverless
 export default app;
