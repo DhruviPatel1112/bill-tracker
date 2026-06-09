@@ -19,6 +19,7 @@ export type BillCategory =
   | 'subscriptions'
   | 'healthcare'
   | 'transport'
+  | 'income'
   | 'other';
 
 export type RecurringFrequency = 'weekly' | 'monthly' | 'yearly';

@@ -9,6 +9,7 @@ const BILL_CATEGORIES: BillCategory[] = [
   'subscriptions',
   'healthcare',
   'transport',
+  'income',
   'other',
 ];
 

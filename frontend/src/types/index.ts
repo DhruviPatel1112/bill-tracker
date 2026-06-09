@@ -20,6 +20,7 @@ export interface GridBillRow {
   _id: string;
   title: string;
   amount: number;
+  category: string;
   createdAt?: string;
   updatedAt?: string;
 }

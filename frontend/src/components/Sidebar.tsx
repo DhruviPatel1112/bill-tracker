@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Home, LogOut, Receipt, X, Plus } from 'lucide-react';
+import {
+  ChevronDown, ChevronRight,
+  Home, LogOut, Receipt, X, Plus,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import type { MonthEntry } from '../types';
@@ -39,25 +42,38 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const activeMonth = Number(paramMonth);
 
   const [yearGroups, setYearGroups] = useState<YearGroup[]>([]);
-  const [expanded, setExpanded] = useState<Set<number>>(new Set([activeYear || new Date().getFullYear()]));
   const [addingYear, setAddingYear] = useState<number | null>(null);
   const pickerContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const now = new Date();
-    const currentEntry: MonthEntry = { year: now.getFullYear(), month: now.getMonth() + 1 };
+  /* Pre-compute current & next month so both are auto-seeded in the sidebar */
+  const now = new Date();
+  const curYear  = now.getFullYear();
+  const curMonth = now.getMonth() + 1;
+  const nextMonth = curMonth === 12 ? 1 : curMonth + 1;
+  const nextYear  = curMonth === 12 ? curYear + 1 : curYear;
 
+  const [expanded, setExpanded] = useState<Set<number>>(
+    new Set([activeYear || curYear, nextYear])
+  );
+
+  useEffect(() => {
     api.get<MonthEntry[]>('/bills/months').then(({ data }) => {
       const all = [...data];
-      const hasCurrentMonth = all.some(
-        (e) => e.year === currentEntry.year && e.month === currentEntry.month
-      );
-      if (!hasCurrentMonth) all.unshift(currentEntry);
+
+      /* Always show the current month */
+      if (!all.some((e) => e.year === curYear && e.month === curMonth)) {
+        all.push({ year: curYear, month: curMonth });
+      }
+
+      /* Always show the next month (handles December → January + new year) */
+      if (!all.some((e) => e.year === nextYear && e.month === nextMonth)) {
+        all.push({ year: nextYear, month: nextMonth });
+      }
+
       setYearGroups(groupByYear(all));
     });
   }, []);
 
-  /* Close month picker when clicking outside */
   useEffect(() => {
     if (addingYear === null) return;
     const handler = (e: MouseEvent) => {
@@ -86,7 +102,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
 
   const goToMonth = (year: number, month: number) => {
-    /* Add to local tree immediately so it shows up without a refetch */
     setYearGroups((prev) => {
       const group = prev.find((g) => g.year === year);
       if (group) {
@@ -99,7 +114,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       }
       return [...prev, { year, months: [month] }].sort((a, b) => b.year - a.year);
     });
-    /* Ensure the year is expanded */
     setExpanded((prev) => new Set([...prev, year]));
     navigate(`/dashboard/${year}/${month}`);
     onClose();
@@ -109,37 +123,36 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     <aside
       className={[
         'fixed left-0 top-0 z-40 flex h-screen w-60 flex-col overflow-hidden',
+        'bg-white border-r border-gray-100',
         'transition-transform duration-300 ease-in-out',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       ].join(' ')}
-      style={{ background: 'linear-gradient(to bottom, #1a0533, #130f2a, #0d0a1a)' }}
     >
-      {/* Brand + mobile close */}
-      <div className="flex items-center gap-3 border-b border-violet-800/30 px-5 py-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-600 shadow-md shadow-violet-900/60">
-          <Home className="h-4 w-4 text-white" />
+      {/* ── Brand ── */}
+      <div className="flex items-center gap-3 px-5 py-5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-sm shadow-indigo-200">
+          <Home className="h-4.5 w-4.5 text-white" />
         </div>
-        <div className="flex-1">
-          <p className="text-sm font-bold text-violet-100">BillTracker</p>
-          <p className="text-[10px] text-violet-500/80">Household Manager</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-gray-900 leading-tight">BillTracker</p>
+          <p className="text-[11px] text-gray-400 leading-tight mt-0.5">Household Manager</p>
         </div>
         <button
           onClick={onClose}
-          className="shrink-0 rounded-md p-1 text-violet-500 hover:bg-violet-500/15 hover:text-violet-300 lg:hidden"
+          className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 lg:hidden"
           aria-label="Close navigation"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Nav label */}
-      <div className="px-5 pb-1 pt-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-violet-500/60">
+      {/* ── Records section ── */}
+      <div className="px-3 pt-3 pb-1">
+        <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
           Records
         </p>
       </div>
 
-      {/* Year / Month tree */}
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
         {yearGroups.map(({ year, months }) => {
           const isExpanded = expanded.has(year);
@@ -149,21 +162,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
           return (
             <div key={year} className="mb-1">
-              {/* Year header row */}
+              {/* Year row */}
               <div className="flex items-center gap-0.5">
                 <button
                   onClick={() => toggleYear(year)}
-                  className="flex flex-1 items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-violet-300/70 transition-colors hover:bg-violet-500/10 hover:text-violet-200"
+                  className="flex flex-1 items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide transition-colors hover:bg-gray-50 hover:text-gray-700"
                 >
                   <span>{year}</span>
-                  {isExpanded ? (
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  ) : (
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  )}
+                  {isExpanded
+                    ? <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+                    : <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
+                  }
                 </button>
 
-                {/* Add month button */}
                 {availableMonths.length > 0 && (
                   <div
                     ref={addingYear === year ? pickerContainerRef : undefined}
@@ -175,26 +186,24 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         setAddingYear(addingYear === year ? null : year);
                       }}
                       title="Add month"
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-violet-500 transition-colors hover:bg-violet-500/15 hover:text-violet-300"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
 
                     {addingYear === year && (
-                      <div className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-violet-700/40 py-1 shadow-2xl"
-                        style={{ background: 'rgba(22,8,50,0.96)', backdropFilter: 'blur(12px)' }}
-                      >
-                        <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-widest text-violet-500">
+                      <div className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg shadow-gray-200/80">
+                        <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-widest text-gray-400">
                           Add Month
                         </p>
-                        <div className="mx-2 mb-1 h-px bg-violet-700/30" />
+                        <div className="mx-3 mb-1 h-px bg-gray-100" />
                         {availableMonths.map((m) => (
                           <button
                             key={m}
                             onClick={() => { goToMonth(year, m); setAddingYear(null); }}
-                            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-violet-200 transition-colors hover:bg-violet-500/20"
+                            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                           >
-                            <Plus className="h-3 w-3 shrink-0 text-violet-500" />
+                            <Plus className="h-3 w-3 shrink-0 text-gray-400" />
                             {MONTH_NAMES[m - 1]}
                           </button>
                         ))}
@@ -206,27 +215,23 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
               {/* Month list */}
               {isExpanded && (
-                <div className="ml-3 mt-0.5 border-l border-violet-800/30 pl-3">
+                <div className="ml-3 mt-0.5 border-l border-gray-100 pl-3">
                   {months.map((month) => {
                     const isActive = year === activeYear && month === activeMonth;
                     return (
                       <button
                         key={month}
                         onClick={() => goToMonth(year, month)}
-                        className={`group mb-0.5 flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm transition-all ${
+                        className={[
+                          'group mb-0.5 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-all',
                           isActive
-                            ? 'bg-violet-600 font-medium text-white shadow-sm shadow-violet-900/50'
-                            : 'text-violet-300/60 hover:bg-violet-500/10 hover:text-violet-100'
-                        }`}
+                            ? 'bg-indigo-50 font-semibold text-indigo-600'
+                            : 'text-gray-500 font-medium hover:bg-gray-50 hover:text-gray-800',
+                        ].join(' ')}
                       >
-                        <Receipt
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            isActive
-                              ? 'text-violet-200'
-                              : 'text-violet-700 group-hover:text-violet-400'
-                          }`}
-                        />
+                        <Receipt className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-indigo-400' : 'text-gray-300 group-hover:text-gray-400'}`} />
                         <span>{MONTH_NAMES[month - 1]}</span>
+                        {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500 shrink-0" />}
                       </button>
                     );
                   })}
@@ -237,20 +242,20 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         })}
       </nav>
 
-      {/* User + Logout */}
-      <div className="border-t border-violet-800/30 px-4 py-3">
+      {/* ── User ── */}
+      <div className="border-t border-gray-100 px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-700 text-sm font-bold text-white shadow-sm">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
             {user?.name?.[0]?.toUpperCase() ?? 'U'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-violet-100">{user?.name}</p>
-            <p className="truncate text-xs text-violet-500/70">{user?.email}</p>
+            <p className="truncate text-sm font-semibold text-gray-800">{user?.name}</p>
+            <p className="truncate text-[11px] text-gray-400">{user?.email}</p>
           </div>
           <button
             onClick={handleLogout}
             title="Logout"
-            className="shrink-0 text-violet-600/60 transition-colors hover:text-rose-400"
+            className="shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
           >
             <LogOut className="h-4 w-4" />
           </button>

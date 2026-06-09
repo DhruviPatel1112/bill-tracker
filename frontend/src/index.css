@@ -2,53 +2,46 @@
 @import "ag-grid-community/styles/ag-grid.css";
 @import "ag-grid-community/styles/ag-theme-quartz.css";
 
-/* ── Global background — soft violet-rose gradient mesh ── */
 body {
-  background:
-    radial-gradient(ellipse 80% 60% at 15% 0%,   rgba(139, 92, 246, 0.13) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 60% at 85% 100%,  rgba(244, 63, 94, 0.10) 0%,  transparent 60%),
-    radial-gradient(ellipse 50% 50% at 50% 50%,   rgba(168, 85, 247, 0.06) 0%, transparent 70%),
-    linear-gradient(160deg, #f5f3ff 0%, #fdf2f8 55%, #fff0f3 100%);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: #F5F6FA;
   min-height: 100vh;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── AG Grid — glass morphism theme ── */
+/* ── AG Grid — clean minimal theme ── */
 .ag-theme-quartz {
-  --ag-font-family: ui-sans-serif, system-ui, sans-serif;
-  --ag-font-size: 14px;
+  --ag-font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --ag-font-size: 13.5px;
 
-  /* Glass backgrounds */
-  --ag-background-color:          rgba(255, 255, 255, 0.52);
-  --ag-header-background-color:   rgba(245, 240, 255, 0.82);
-  --ag-odd-row-background-color:  rgba(252, 249, 255, 0.30);
-  --ag-row-hover-color:           rgba(139, 92, 246, 0.07);
-  --ag-selected-row-background-color: rgba(167, 139, 250, 0.15);
+  --ag-background-color:              #FFFFFF;
+  --ag-header-background-color:       #F9FAFB;
+  --ag-odd-row-background-color:      #FFFFFF;
+  --ag-row-hover-color:               #F0F4FF;
+  --ag-selected-row-background-color: #EEF2FF;
 
-  /* Violet-tinted borders */
-  --ag-border-color:              rgba(196, 181, 253, 0.45);
-  --ag-row-border-color:          rgba(221, 214, 254, 0.30);
-  --ag-cell-horizontal-border:    solid rgba(196, 181, 253, 0.15);
+  --ag-border-color:           #E5E7EB;
+  --ag-row-border-color:       #F3F4F6;
+  --ag-cell-horizontal-border: solid rgba(229, 231, 235, 0.5);
 
-  /* Typography */
-  --ag-header-foreground-color:   #5b21b6;
+  --ag-header-foreground-color: #6B7280;
 
-  /* Spacing */
-  --ag-cell-horizontal-padding:   16px;
-  --ag-header-height:             44px;
-  --ag-row-height:                52px;
+  --ag-cell-horizontal-padding: 16px;
+  --ag-header-height:  42px;
+  --ag-row-height:     50px;
 
   border-radius: 0.75rem;
-  border: 1px solid rgba(196, 181, 253, 0.40);
+  border: 1px solid #E5E7EB;
   overflow: hidden;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .ag-theme-quartz .ag-header-cell-label {
   font-weight: 600;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
 }
 
 .ag-theme-quartz .ag-cell {
@@ -57,8 +50,22 @@ body {
 }
 
 .ag-theme-quartz .ag-cell-inline-editing {
-  border: 2px solid #7c3aed !important;
+  border: 2px solid #4F46E5 !important;
   border-radius: 6px;
   padding: 0 8px;
-  background: rgba(255,255,255,0.9) !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08) !important;
+}
+
+/* Suppress the default cell focus outline so our custom inputs look clean */
+.ag-theme-quartz .ag-cell:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Ensure input focus ring shows correctly inside cells */
+.ag-theme-quartz .ag-cell input:focus {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
 }

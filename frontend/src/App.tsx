@@ -12,24 +12,18 @@ function AppShell() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F6FA]">
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-indigo-500 border-t-transparent" />
       </div>
     );
   }
 
   const publicRoutes = appRoutes.filter((r) => !r.protected);
   const protectedRoutes = appRoutes.filter((r) => r.protected);
-
   const isPublicPath = publicRoutes.some((r) => location.pathname === r.path);
 
-  if (!user && !isPublicPath) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (user && isPublicPath) {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (!user && !isPublicPath) return <Navigate to="/login" replace />;
+  if (user && isPublicPath) return <Navigate to="/dashboard" replace />;
 
   if (!user) {
     return (
@@ -43,11 +37,11 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-[#F5F6FA]">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-[1px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -55,20 +49,20 @@ function AppShell() {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="min-h-screen flex-1 lg:ml-60">
-        {/* Mobile top bar — matches sidebar palette */}
-        <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-violet-900/40 bg-[#130f2a] px-4 lg:hidden">
+        {/* Mobile topbar */}
+        <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-gray-100 bg-white px-4 lg:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="rounded-md p-1 text-violet-400 hover:bg-violet-500/15 hover:text-violet-200"
+            className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
             aria-label="Open navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600 shadow-sm shadow-violet-900/50">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600">
               <Home className="h-4 w-4 text-white" />
             </div>
-            <span className="font-bold text-violet-100">BillTracker</span>
+            <span className="font-bold text-gray-900 text-sm">BillTracker</span>
           </div>
         </div>
 
